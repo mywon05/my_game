@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Press Enter to keep the dot above the danger line."
+    />
+    <title>Keep It Up — One-Key Gravity Game</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Keep It Up home">
+          <span class="brand-dot"></span>
+          KEEP IT UP
+        </a>
+
+        <div class="scoreboard" aria-live="polite">
+          <span>
+            SCORE <strong id="score">000</strong>
+          </span>
+          <span>
+            BEST <strong id="best-score">000</strong>
+          </span>
+        </div>
+      </header>
+
+      <section class="game-stage" aria-label="Keep It Up game area">
+        <div class="stage-label">GRAVITY TEST / 01</div>
+        <canvas id="game-canvas" aria-hidden="true"></canvas>
+
+        <div id="game-message" class="game-message ready">
+          <span id="game-over" class="game-over" hidden>GAME OVER</span>
+          <span id="message-text">PRESS ENTER TO BEGIN</span>
+        </div>
+
+        <div class="line-label">DANGER LINE</div>
+      </section>
+
+      <footer class="controls">
+        <p>Don’t let the dot touch the line. Every press sends it upward.</p>
+
+        <button id="jump-button" type="button" aria-label="Jump">
+          <span>PRESS</span>
+          <kbd>ENTER ↵</kbd>
+          <span>TO JUMP</span>
+        </button>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
