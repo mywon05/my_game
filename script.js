@@ -2,6 +2,9 @@
 
 const GRAVITY = 1050;
 const JUMP_SPEED = -390;
+const HORIZONTAL_PUSH = 230;
+const HORIZONTAL_DRAG = 0.985;
+const MAX_HORIZONTAL_SPEED = 340;
 const DOT_RADIUS = 10;
 
 const canvas = document.querySelector("#game-canvas");
@@ -12,6 +15,8 @@ const messageElement = document.querySelector("#game-message");
 const messageTextElement = document.querySelector("#message-text");
 const gameOverElement = document.querySelector("#game-over");
 const jumpButton = document.querySelector("#jump-button");
+const leftButton = document.querySelector("#left-button");
+const rightButton = document.querySelector("#right-button");
 
 let status = "ready";
 let score = 0;
@@ -23,8 +28,10 @@ let width = 0;
 let height = 0;
 let previousTime = performance.now();
 let physics = {
+  x: 0,
   y: 0,
   velocity: 0,
+  horizontalVelocity: 0,
   startedAt: 0,
 };
 
@@ -59,8 +66,10 @@ function jump() {
     const lineY = height - 58;
 
     physics = {
+      x: width / 2,
       y: lineY - 92,
       velocity: JUMP_SPEED,
+      horizontalVelocity: 0,
       startedAt: performance.now(),
     };
 
@@ -71,6 +80,44 @@ function jump() {
   }
 
   physics.velocity = JUMP_SPEED;
+}
+
+function moveLeft() {
+  moveHorizontally(-1);
+}
+
+function moveRight() {
+  moveHorizontally(1);
+}
+
+function moveHorizontally(direction) {
+  if (status !== "playing") {
+    startWithoutJump();
+  }
+
+  physics.horizontalVelocity = Math.max(
+    -MAX_HORIZONTAL_SPEED,
+    Math.min(
+      MAX_HORIZONTAL_SPEED,
+      physics.horizontalVelocity + HORIZONTAL_PUSH * direction,
+    ),
+  );
+}
+
+function startWithoutJump() {
+  const lineY = height - 58;
+
+  physics = {
+    x: width / 2,
+    y: lineY - 92,
+    velocity: 0,
+    horizontalVelocity: 0,
+    startedAt: performance.now(),
+  };
+
+  score = 0;
+  scoreElement.textContent = formatScore(score);
+  updateStatus("playing");
 }
 
 function resizeCanvas() {
@@ -84,6 +131,7 @@ function resizeCanvas() {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
   if (status !== "playing") {
+    physics.x = width / 2;
     physics.y = height - 150;
   }
 }
@@ -106,6 +154,17 @@ function updateGame(currentTime, deltaTime, lineY) {
 
   physics.velocity += GRAVITY * deltaTime;
   physics.y += physics.velocity * deltaTime;
+  physics.x += physics.horizontalVelocity * deltaTime;
+  physics.horizontalVelocity *= Math.pow(HORIZONTAL_DRAG, deltaTime * 60);
+
+  if (physics.x - DOT_RADIUS < 0) {
+    physics.x = DOT_RADIUS;
+    physics.horizontalVelocity = Math.abs(physics.horizontalVelocity) * 0.45;
+  } else if (physics.x + DOT_RADIUS > width) {
+    physics.x = width - DOT_RADIUS;
+    physics.horizontalVelocity =
+      -Math.abs(physics.horizontalVelocity) * 0.45;
+  }
 
   if (physics.y - DOT_RADIUS < 14) {
     physics.y = 14 + DOT_RADIUS;
@@ -128,10 +187,10 @@ function drawGame(lineY) {
   context.clearRect(0, 0, width, height);
 
   const glow = context.createRadialGradient(
-    width / 2,
+    physics.x,
     physics.y,
     0,
-    width / 2,
+    physics.x,
     physics.y,
     150,
   );
@@ -150,7 +209,7 @@ function drawGame(lineY) {
   context.stroke();
 
   context.beginPath();
-  context.arc(width / 2, physics.y, DOT_RADIUS, 0, Math.PI * 2);
+  context.arc(physics.x, physics.y, DOT_RADIUS, 0, Math.PI * 2);
   context.fillStyle = "#ff6a4a";
   context.shadowColor = "rgba(255, 106, 74, 0.8)";
   context.shadowBlur = status === "playing" ? 22 : 12;
@@ -172,10 +231,24 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.repeat) {
     event.preventDefault();
     jump();
+  } else if (
+    (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") &&
+    !event.repeat
+  ) {
+    event.preventDefault();
+    moveLeft();
+  } else if (
+    (event.key === "ArrowRight" || event.key.toLowerCase() === "d") &&
+    !event.repeat
+  ) {
+    event.preventDefault();
+    moveRight();
   }
 });
 
 jumpButton.addEventListener("click", jump);
+leftButton.addEventListener("click", moveLeft);
+rightButton.addEventListener("click", moveRight);
 
 const resizeObserver = new ResizeObserver(resizeCanvas);
 resizeObserver.observe(canvas);

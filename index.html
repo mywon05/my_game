@@ -41,13 +41,27 @@
       </section>
 
       <footer class="controls">
-        <p>Don’t let the dot touch the line. Every press sends it upward.</p>
+        <p>
+          Don’t let the dot touch the line. Jump upward and steer through the
+          air.
+        </p>
 
-        <button id="jump-button" type="button" aria-label="Jump">
-          <span>PRESS</span>
-          <kbd>ENTER ↵</kbd>
-          <span>TO JUMP</span>
-        </button>
+        <div class="control-buttons" aria-label="Game controls">
+          <button id="left-button" type="button" aria-label="Move left">
+            <kbd>←</kbd>
+            <span>LEFT</span>
+          </button>
+
+          <button id="jump-button" class="jump-control" type="button" aria-label="Jump">
+            <kbd>ENTER ↵</kbd>
+            <span>JUMP</span>
+          </button>
+
+          <button id="right-button" type="button" aria-label="Move right">
+            <kbd>→</kbd>
+            <span>RIGHT</span>
+          </button>
+        </div>
       </footer>
     </main>
 

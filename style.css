@@ -195,13 +195,20 @@ a {
   letter-spacing: 0.06em;
 }
 
-.controls button {
-  border: 0;
-  padding: 8px 0;
-  background: transparent;
+.control-buttons {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
+}
+
+.controls button {
+  border: 0;
+  padding: 8px 2px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
   cursor: pointer;
   font-size: 10px;
   font-weight: 800;
@@ -222,7 +229,7 @@ a {
 }
 
 kbd {
-  min-width: 98px;
+  min-width: 52px;
   padding: 13px 16px;
   border: 1px solid #57534e;
   border-bottom-width: 4px;
@@ -231,6 +238,10 @@ kbd {
   font-size: 13px;
   text-align: center;
   transition: 140ms ease;
+}
+
+.jump-control kbd {
+  min-width: 98px;
 }
 
 @media (max-width: 640px) {
@@ -265,6 +276,10 @@ kbd {
   }
 
   .controls button {
+    justify-content: center;
+  }
+
+  .control-buttons {
     justify-content: center;
   }
 }
